@@ -9,13 +9,12 @@ import com.lmora.saldapp.application.usecase.financial.model.TransactionDetailsR
 import com.lmora.saldapp.domain.exception.IntegrantDontBelongToGroupException;
 import com.lmora.saldapp.domain.exception.ResourceNotFoundException;
 import com.lmora.saldapp.domain.model.*;
+import com.lmora.saldapp.domain.service.BalanceCalculator;
 import com.lmora.saldapp.domain.service.SettlementCalculator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -90,58 +89,15 @@ public class GroupFinancialUseCaseImp implements GroupFinancialUseCase {
                 .map(Integrant::getId)
                 .toList();
 
-        if (integrantsIds.isEmpty()) {
-            return Collections.emptyList();
-        }
-
-        List<Expense> groupExpenses = expenseRepository.findAllByGroup(groupId);
-
-        BigDecimal totalExpenses = groupExpenses.stream()
-                .map(Expense::getAmount)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        BigDecimal equalShare = totalExpenses
-                .divide(BigDecimal.valueOf(integrantsIds.size()), 2, RoundingMode.HALF_UP);
-
-        // Everyone starts debt,then we add the expenses they paid and sum total paid by each integrant to calculate the balance
-        Map<Long, BigDecimal> groupBalances = new HashMap<>();
-        Map<Long, BigDecimal> totalPaidByIntegrant = new HashMap<>();
-        for (Long id : integrantsIds) {
-            groupBalances.put(id, equalShare.negate());
-            totalPaidByIntegrant.put(id, BigDecimal.ZERO);
-        }
-
-        // Add the expenses paid by each integrant to their balance
-        for (Expense expense : groupExpenses) {
-            groupBalances.merge(expense.getPayedBy(), expense.getAmount(), BigDecimal::add);
-            totalPaidByIntegrant.merge(expense.getPayedBy(), expense.getAmount(), BigDecimal::add);
-        }
-
-        return groupBalances.entrySet().stream()
-                .map(entry -> new Balance(
-                        entry.getKey(),
-                        totalPaidByIntegrant.get(entry.getKey()),
-                        entry.getValue()))
-                .collect(Collectors.toList());
+        return BalanceCalculator.calculate(integrantsIds, expenseRepository.findAllByGroup(groupId));
     }
 
+    // Taken from the group calculation: who pays the leftover cents depends on every integrant
     private Balance calculateIntegrantBalance(Long groupId, Long integrantId) {
-
-        BigDecimal totalIntegrantExpenses = expenseRepository.findAllByIntegrant(integrantId).stream()
-                .map(Expense::getAmount)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        BigDecimal totalGroupExpenses = expenseRepository.sumAmountByGroupId(groupId);
-        int integrantCount = integrantRepository.countByGroupId(groupId);
-
-        BigDecimal equalShare = totalGroupExpenses
-                .divide(BigDecimal.valueOf(integrantCount), 2, RoundingMode.HALF_UP);
-
-        return new Balance(
-                integrantId,
-                totalIntegrantExpenses,
-                equalShare.negate().add(totalIntegrantExpenses)
-        );
+        return calculateGroupBalances(groupId).stream()
+                .filter(balance -> Objects.equals(balance.getIntegrantId(), integrantId))
+                .findFirst()
+                .orElseThrow(() -> new ResourceNotFoundException("Integrant", integrantId));
     }
 
     private Integrant findAndValidateIntegrant(Long groupId, Long integrantId) {

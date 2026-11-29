@@ -174,7 +174,7 @@ async function main() {
     console.log(`[seed]   ✓ "${g.name}" (id ${group.id}): ${g.members.length} members, ${g.expenses.length} expenses${g.closeAtEnd ? ', closed' : ''}`)
   }
 
-  console.log('\n[seed] Done. Enter these group IDs on the home screen:')
+  console.log(`\n[seed] Done. The groups are listed on ${FRONTEND}`)
   for (const s of summary) {
     console.log(`         • ${FRONTEND}/groups/${s.id}  —  ${s.name}${s.closed ? ' (closed)' : ''}`)
   }

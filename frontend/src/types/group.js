@@ -11,6 +11,15 @@
  */
 
 /**
+ * @typedef {Object} GroupPageResponse
+ * @property {GroupResponse[]} content
+ * @property {number} page          // Zero-based
+ * @property {number} size          // Maximum groups per page
+ * @property {number} totalElements
+ * @property {number} totalPages
+ */
+
+/**
  * @typedef {Object} CreateGroupRequest
  * @property {string} name
  * @property {string} description

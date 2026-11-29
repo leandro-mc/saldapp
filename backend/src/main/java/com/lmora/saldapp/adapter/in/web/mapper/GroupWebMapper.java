@@ -1,8 +1,10 @@
 package com.lmora.saldapp.adapter.in.web.mapper;
 
 import com.lmora.saldapp.adapter.in.web.dto.group.CreateGroupRequest;
+import com.lmora.saldapp.adapter.in.web.dto.group.GroupPageResponse;
 import com.lmora.saldapp.adapter.in.web.dto.group.GroupResponse;
 import com.lmora.saldapp.adapter.in.web.dto.group.UpdateGroupRequest;
+import com.lmora.saldapp.application.model.PagedResult;
 import com.lmora.saldapp.application.usecase.group.model.GroupDetailsResult;
 import com.lmora.saldapp.domain.model.Group;
 import org.mapstruct.Mapper;
@@ -30,4 +32,14 @@ public interface GroupWebMapper {
     @Mapping(source = "integrantCount", target = "integrantCount")
     @Mapping(source = "totalExpenses", target = "totalExpenses")
     GroupResponse toDto(GroupDetailsResult group);
+
+    default GroupPageResponse toDto(PagedResult<GroupDetailsResult> result) {
+        return new GroupPageResponse(
+                result.content().stream().map(this::toDto).toList(),
+                result.page(),
+                result.size(),
+                result.totalElements(),
+                result.totalPages()
+        );
+    }
 }

@@ -6,6 +6,8 @@ Web app for splitting group expenses. Create a group, add members and expenses, 
 
 ## Preview
 
+Step-by-step walkthrough with more screenshots in the [main README](../README.md#how-it-works).
+
 <p>
   <img src="docs/screenshots/home.png" width="800" alt="Home screen">
 </p>
@@ -18,8 +20,9 @@ Web app for splitting group expenses. Create a group, add members and expenses, 
 
 ## Features
 
-- Create and manage groups, members and expenses
-- Live balance per member and a settlement plan with the minimum payments
+- Home with every group, 10 per page
+- Create, edit and close groups; add, edit and remove members and expenses
+- Live balance per member and a settlement plan with few payments
 - Closed groups switch to a read-only view
 - Loading, error and confirmation states handled consistently
 
@@ -43,6 +46,15 @@ npm install
 npm run dev              # http://localhost:5173
 ```
 
+## Demo mode (no backend)
+
+With `VITE_DEMO_MODE=true` the app runs without a backend: an in-browser mock answers with sample groups, marked by a small «Demo» tag next to the app's name. It lets you publish the frontend (e.g. on Vercel) as a portfolio piece. Switching modes requires a rebuild and redeploy. Full guide, Vercel settings and known limitations in [docs/demo-mode.md](docs/demo-mode.md); UI and accessibility decisions in [docs/ux-research.md](docs/ux-research.md) (both in Spanish).
+
+```bash
+VITE_DEMO_MODE=true npm run dev
+npm test        # calculation tests, with parity checks against the Java backend
+```
+
 ## Structure
 
 ```
@@ -51,6 +63,8 @@ src/
 ├── components/   # UI by domain: group, expense, integrant, settlement, shared
 ├── hooks/        # Data and state logic (useGroup, useExpense, ...)
 ├── services/     # API calls per resource
-├── config/       # Axios client
+├── config/       # Environment variables (env.js) and Axios client
+├── demo/         # Demo-mode mock backend (only loaded when VITE_DEMO_MODE=true)
 └── utils/        # Money, dates, error parsing
+tests/            # node --test: calculation, mock API and fixtures generated with Java
 ```
