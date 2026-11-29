@@ -1,7 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
 import GroupPage from './pages/GroupPage.jsx'
 import HomePage from './pages/HomePage.jsx'
-import { DemoBanner } from './components/demo/lazyDemo.jsx'
 import AppHeader from './components/layout/AppHeader.jsx'
 
 function App() {
@@ -15,7 +14,6 @@ function App() {
       >
         Saltar al contenido
       </a>
-      <DemoBanner />
       <AppHeader />
       <main id="contenido">
         <Routes>

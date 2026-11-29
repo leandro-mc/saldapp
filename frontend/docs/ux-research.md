@@ -43,7 +43,7 @@ Rediseño de la distribución y la usabilidad de la interfaz, hecho en la rama `
 - **Refresco en segundo plano**: lo que depende de un cambio se vuelve a leer sin sustituir la página por un cargador. Los hooks mantienen `loading` solo para la primera carga.
 - **Liquidación siempre visible**, en vez de oculta tras un botón.
 - **Eliminar un integrante con gastos se explica antes de intentarlo**; los fallos de otras acciones se muestran dentro del diálogo.
-- **Aviso de demo**: alineado con el contenido; en móvil son dos líneas cortas y las acciones se abren a demanda.
+- **Indicador de demo**: una etiqueta discreta «Demo» junto al nombre, que abre la explicación, el enlace al código y el restablecimiento. Reemplaza al aviso fijo de color, que restaba protagonismo a la app (las medidas de ese aviso en la sección 5 son anteriores a este cambio).
 - **Home**: la lista paginada de grupos va primero (es la entrada más rápida) y, al lado, crear y entrar por ID; en pantallas angostas un botón arriba salta al formulario. (Reemplaza a la sección de grupos de ejemplo que solo tenía el modo demo.)
 - **Cabecera con enlace al inicio, enlace "Saltar al contenido", `<main>`, `lang="es"`, título de pestaña por grupo.**
 

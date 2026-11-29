@@ -3,4 +3,4 @@
  * (src/config/env.js), the single gate, so a build with the demo off contains none of it.
  */
 export { createMockAdapter } from './mockAdapter.js'
-export { default as DemoBanner } from '../components/demo/DemoBanner.jsx'
+export { default as DemoBadge } from '../components/demo/DemoBadge.jsx'
