@@ -6,6 +6,8 @@ Web app for splitting group expenses. Create a group, add members and expenses, 
 
 ## Preview
 
+Step-by-step walkthrough with more screenshots in the [main README](../README.md#how-it-works).
+
 <p>
   <img src="docs/screenshots/home.png" width="800" alt="Home screen">
 </p>
@@ -18,8 +20,9 @@ Web app for splitting group expenses. Create a group, add members and expenses, 
 
 ## Features
 
-- Create and manage groups, members and expenses
-- Live balance per member and a settlement plan with the minimum payments
+- Home with every group, 10 per page
+- Create, edit and close groups; add, edit and remove members and expenses
+- Live balance per member and a settlement plan with few payments
 - Closed groups switch to a read-only view
 - Loading, error and confirmation states handled consistently
 

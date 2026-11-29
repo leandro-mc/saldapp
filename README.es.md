@@ -2,7 +2,7 @@
 
 > Read in English: [README.md](README.md)
 
-Aplicación web full-stack para **dividir gastos en grupo**. Creás un grupo, agregás integrantes y gastos, y SaldApp calcula el balance de cada uno y el **mínimo de pagos** necesarios para saldar todas las deudas.
+Aplicación web full-stack para **dividir gastos en grupo**. Creás un grupo, agregás integrantes y gastos, y SaldApp calcula el balance de cada uno y los pagos que saldan todas las deudas en **pocas transferencias**.
 
 Este monorepo contiene las dos partes del proyecto, conservando el historial completo de commits de cada una:
 
@@ -11,30 +11,80 @@ Este monorepo contiene las dos partes del proyecto, conservando el historial com
 | [`backend/`](backend) | API REST, lógica de dominio y persistencia | Java 21, Spring Boot, JPA, PostgreSQL, Maven |
 | [`frontend/`](frontend) | Cliente web (SPA) | React 19, Vite, React Router 7, Tailwind CSS 4 |
 
-## Vista previa
+## Cómo funciona
+
+Todos los datos de las capturas son ficticios.
+
+### 1. Elegí un grupo
+
+La pantalla de inicio lista todos los grupos, del más nuevo al más antiguo y de a 10 por página, con su estado (abierto o cerrado), cantidad de integrantes, total gastado y fecha de inicio.
 
 <p>
-  <img src="frontend/docs/screenshots/home.png" width="800" alt="Pantalla de inicio con la lista de grupos">
+  <img src="frontend/docs/screenshots/home.png" width="800" alt="Inicio: lista paginada de grupos junto a los formularios para crear un grupo o entrar con su ID">
+</p>
+
+### 2. Creá un grupo
+
+Ponele nombre, moneda y fecha de inicio; la descripción es opcional.
+
+<p>
+  <img src="frontend/docs/screenshots/create-group.png" width="360" alt="Formulario para crear un grupo, ya completado">
+</p>
+
+### 3. Agregá a las personas y lo que pagó cada una
+
+Las dos ventanas quedan abiertas después de guardar y confirman lo que se agregó, así podés cargar todo el grupo y sus gastos de una sola vez.
+
+<p>
+  <img src="frontend/docs/screenshots/add-integrant.png" width="400" alt="Ventana para agregar un integrante, con la confirmación del anterior">
+  <img src="frontend/docs/screenshots/add-expense.png" width="400" alt="Ventana para agregar un gasto: quién pagó, descripción, monto y fecha">
+</p>
+
+### 4. Mirá quién le debe a quién
+
+La página del grupo muestra el total, la cuota por persona y el balance de cada integrante. **Cómo saldar las cuentas** lista los pagos que cancelan todas las deudas. **Ver gastos** abre lo que pagó una persona, para editarlo o eliminarlo.
+
+<p>
+  <img src="frontend/docs/screenshots/open-group.png" width="800" alt="Grupo abierto con balances, pagos sugeridos y los gastos de un integrante">
+</p>
+
+### 5. Cerrá el grupo
+
+Antes de cerrar se pide confirmación. A partir de ahí el grupo es de solo lectura y conserva su liquidación final.
+
+<p>
+  <img src="frontend/docs/screenshots/close-group.png" width="400" alt="Ventana de confirmación antes de cerrar un grupo">
 </p>
 <p>
-  <img src="frontend/docs/screenshots/open-group.png" width="800" alt="Grupo abierto con integrantes, gastos y balances en vivo">
+  <img src="frontend/docs/screenshots/closed-group.png" width="800" alt="Grupo cerrado en solo lectura con la liquidación final">
 </p>
+
+### En el teléfono
+
 <p>
-  <img src="frontend/docs/screenshots/closed-group.png" width="500" alt="Grupo cerrado en modo solo lectura con el plan de liquidación">
+  <img src="frontend/docs/screenshots/mobile-home.png" width="270" alt="Pantalla de inicio en un teléfono">
+  <img src="frontend/docs/screenshots/mobile-group.png" width="270" alt="Balances de un grupo en un teléfono">
 </p>
 
 ## Funcionalidades
 
-- CRUD completo de grupos, integrantes y gastos
-- **Balance por integrante** en vivo y **plan de liquidación** (quién le paga a quién y cuánto)
-- **Cierre de grupo**: un grupo cerrado pasa a ser de solo lectura
-- Manejo de errores consistente de punta a punta (manejador global de excepciones en la API, interceptor de Axios en el cliente)
-- Documentación interactiva de la API con Swagger UI
+| Área | Qué se puede hacer |
+|---|---|
+| Grupos | Verlos todos (10 por página), crearlos, editar nombre, descripción y moneda, y cerrarlos. Hay 16 símbolos de moneda para elegir |
+| Integrantes | Agregar, renombrar y eliminar. No se puede eliminar a quien tiene gastos |
+| Gastos | Agregar, editar y eliminar; revisarlos por integrante |
+| Balances | Se actualizan con cada cambio. El total se reparte en partes iguales, los centavos sobrantes se distribuyen de a uno y los balances siempre suman cero |
+| Liquidación | Quién le paga a quién y cuánto, en pocas transferencias |
+| Usabilidad | Diseño adaptable, validación campo por campo, confirmación antes de acciones destructivas, estados de carga y de error |
+| API | API REST con respuestas de error consistentes y documentación interactiva (Swagger UI) |
+| Modo demo | La app web puede correr sin backend, con una API simulada en el navegador y datos de ejemplo ([guía](frontend/docs/demo-mode.md)) |
 
 ## Puntos destacados
 
-- **Algoritmo de liquidación:** `SettlementCalculator` separa deudores y acreedores con dos colas de prioridad y empareja repetidamente la mayor deuda con el mayor crédito, manteniendo bajo el número de transacciones. Usa `BigDecimal` para el dinero y está cubierto con tests unitarios.
+- **Reparto exacto al centavo:** `BalanceCalculator` redondea cada cuota hacia abajo y reparte los centavos restantes, de modo que las cuotas difieren a lo sumo en un centavo y no se pierde ni se inventa dinero.
+- **Algoritmo de liquidación:** `SettlementCalculator` separa deudores y acreedores con dos colas de prioridad y empareja repetidamente la mayor deuda con el mayor crédito, manteniendo bajo el número de transacciones. Usa `BigDecimal` para el dinero, y las dos calculadoras están cubiertas con tests unitarios.
 - **Backend limpio / hexagonal:** modelo de dominio puro, casos de uso detrás de puertos de entrada/salida, y adaptadores web y de persistencia.
+- **Modo demo con pruebas de paridad:** la API simulada porta las dos calculadoras a JavaScript y se compara con resultados generados por las clases Java reales.
 - **Frontend organizado por dominio:** componentes, hooks y servicios agrupados por recurso (grupo, gasto, integrante, liquidación).
 
 ## Arquitectura

@@ -6,6 +6,8 @@ Aplicación web para dividir gastos grupales. Creas un grupo, agregas integrante
 
 ## Vista previa
 
+Recorrido paso a paso con más capturas en el [README principal](../README.es.md#cómo-funciona).
+
 <p>
   <img src="docs/screenshots/home.png" width="800" alt="Pantalla principal">
 </p>
@@ -18,8 +20,9 @@ Aplicación web para dividir gastos grupales. Creas un grupo, agregas integrante
 
 ## Funciones
 
-- Crear y gestionar grupos, integrantes y gastos
-- Balance en vivo por integrante y plan de liquidación con el mínimo de pagos
+- Inicio con todos los grupos, de a 10 por página
+- Crear, editar y cerrar grupos; agregar, editar y eliminar integrantes y gastos
+- Balance en vivo por integrante y plan de liquidación con pocos pagos
 - Los grupos cerrados pasan a una vista de solo lectura
 - Estados de carga, error y confirmación manejados de forma consistente
 

@@ -2,11 +2,11 @@
 
 > Read in English: [README.md](README.md)
 
-API REST para dividir gastos grupales. Creas un grupo, agregas integrantes y gastos, y SaldApp calcula el balance de cada integrante y el **mínimo de pagos** necesarios para saldar todas las deudas. Frontend complementario: [saldapp-frontend](https://github.com/leandro-mc/saldapp-frontend).
+API REST para dividir gastos grupales. Creas un grupo, agregas integrantes y gastos, y SaldApp calcula el balance de cada integrante y los pagos que saldan todas las deudas en **pocas transferencias**. Frontend complementario: [saldapp-frontend](https://github.com/leandro-mc/saldapp-frontend).
 
 ## Funciones
 
-- Grupos, integrantes y gastos con CRUD completo
+- Grupos: crear, consultar, editar, cerrar y listar (10 por página); integrantes y gastos con CRUD completo
 - **Balances** por integrante y **plan de liquidación** (quién le paga a quién y cuánto)
 - **Cierre** de grupo, tras el cual queda en solo lectura
 - Respuestas de error consistentes mediante un manejador global de excepciones
