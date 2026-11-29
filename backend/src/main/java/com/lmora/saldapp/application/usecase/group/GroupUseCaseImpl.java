@@ -1,5 +1,6 @@
 package com.lmora.saldapp.application.usecase.group;
 
+import com.lmora.saldapp.application.model.PagedResult;
 import com.lmora.saldapp.application.port.in.GroupUseCase;
 import com.lmora.saldapp.application.port.out.ExpenseRepositoryPort;
 import com.lmora.saldapp.application.port.out.GroupRepositoryPort;
@@ -17,6 +18,10 @@ import java.math.BigDecimal;
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
 public class GroupUseCaseImpl implements GroupUseCase {
+
+    static final int PAGE_SIZE = 10;
+    // Keeps the database offset (page * size) within an int
+    private static final int LAST_ADDRESSABLE_PAGE = Integer.MAX_VALUE / PAGE_SIZE;
 
     private final GroupRepositoryPort groupRepository;
     private final IntegrantRepositoryPort integrantRepository;
@@ -57,6 +62,14 @@ public class GroupUseCaseImpl implements GroupUseCase {
 
 
         return enrichWithDetails(group);
+    }
+
+    @Override
+    public PagedResult<GroupDetailsResult> findPage(int page) {
+        int requestedPage = Math.clamp(page, 0, LAST_ADDRESSABLE_PAGE);
+
+        return groupRepository.findPage(requestedPage, PAGE_SIZE)
+                .map(this::enrichWithDetails);
     }
 
     private Group findOpenGroup(Long groupId) {

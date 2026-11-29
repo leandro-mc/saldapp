@@ -1,6 +1,7 @@
 package com.lmora.saldapp.adapter.in.web;
 
 import com.lmora.saldapp.adapter.in.web.dto.group.CreateGroupRequest;
+import com.lmora.saldapp.adapter.in.web.dto.group.GroupPageResponse;
 import com.lmora.saldapp.adapter.in.web.dto.group.GroupResponse;
 import com.lmora.saldapp.adapter.in.web.dto.group.UpdateGroupRequest;
 import com.lmora.saldapp.adapter.in.web.mapper.GroupWebMapper;
@@ -34,6 +35,12 @@ public class GroupController {
                 useCase.update(id, mapper.toDomain(request))
         );
         return ResponseEntity.ok(response);
+    }
+
+    /** Every group, newest first, 10 per page. `page` starts at 0. */
+    @GetMapping
+    ResponseEntity<GroupPageResponse> findPage(@RequestParam(defaultValue = "0") int page) {
+        return ResponseEntity.ok(mapper.toDto(useCase.findPage(page)));
     }
 
     @GetMapping("/{id}")
