@@ -56,7 +56,7 @@ cd saldapp
 docker compose up --build
 ```
 
-Then open **http://localhost:5173**. On the first start a one-shot `seed` service loads fictional demo data (3 groups: an open trip with 7 members and 12 expenses, a shared-flat group, and a closed group), so there is something to see right away. On the home screen use **"Ingresar a grupo existente"** with group IDs **1**, **2** or **3**.
+Then open **http://localhost:5173**. On the first start a one-shot `seed` service loads fictional demo data (3 groups: an open trip with 7 members and 12 expenses, a shared-flat group, and a closed group), so there is something to see right away. The home screen lists every group, newest first and 10 per page (`GET /groups?page=0`). There are no accounts, so everyone who can reach the app sees all of them.
 
 | Service | URL |
 |---|---|

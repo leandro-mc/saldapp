@@ -217,8 +217,8 @@ describe('errors, as the UI receives them', () => {
         const original = console.warn
         console.warn = (...args) => warnings.push(args.join(' '))
         try {
-            const error = await failure(client.get('/groups'))
-            assert.deepEqual([error.status, error.message], [501, 'Demo mode has no mock for GET /groups'])
+            const error = await failure(client.get('/groups/1/reports'))
+            assert.deepEqual([error.status, error.message], [501, 'Demo mode has no mock for GET /groups/1/reports'])
         } finally {
             console.warn = original
         }

@@ -76,11 +76,10 @@ export function buildSeedData(now) {
         return toLocalDateTime(moment)
     }
 
-    const data = { nextIds: { groups: 1, integrants: 1, expenses: 1 }, groups: [], integrants: [], expenses: [], sampleGroupIds: [] }
+    const data = { nextIds: { groups: 1, integrants: 1, expenses: 1 }, groups: [], integrants: [], expenses: [] }
 
     for (const seed of SEED_GROUPS) {
         const groupId = data.nextIds.groups++
-        data.sampleGroupIds.push(groupId)
         data.groups.push({
             id: groupId,
             name: seed.name,

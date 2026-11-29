@@ -28,11 +28,12 @@ function parseBody(data) {
 /**
  * Answers a request from the in-browser state.
  *
- * @param {{ method: string, path: string, data?: unknown }} request  `data` is the serialized JSON body
+ * @param {{ method: string, path: string, query?: Record<string, string>, data?: unknown }} request
+ *        `data` is the serialized JSON body
  * @returns {{ status: number, data: unknown }}
  * @throws {import('./api/errors.js').HttpError} for every error response (404, 409, 400, 500, 501)
  */
-export function handleRequest({ method, path, data }) {
+export function handleRequest({ method, path, query = {}, data }) {
     for (const route of routes) {
         const match = route.method === method ? route.regex.exec(path) : null
         if (!match) continue
@@ -45,7 +46,7 @@ export function handleRequest({ method, path, data }) {
         }
 
         const state = loadState()
-        const response = route.handler({ state, params, body: parseBody(data) })
+        const response = route.handler({ state, params, query, body: parseBody(data) })
 
         // Handlers validate before they change anything, so a failed request never reaches this line
         if (method !== 'GET') saveState(state)

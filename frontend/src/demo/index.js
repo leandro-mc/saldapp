@@ -4,4 +4,3 @@
  */
 export { createMockAdapter } from './mockAdapter.js'
 export { default as DemoBanner } from '../components/demo/DemoBanner.jsx'
-export { default as DemoSampleGroups } from '../components/demo/DemoSampleGroups.jsx'

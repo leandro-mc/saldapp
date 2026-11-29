@@ -56,7 +56,7 @@ cd saldapp
 docker compose up --build
 ```
 
-Después abrí **http://localhost:5173**. En el primer arranque un servicio `seed` de una sola ejecución carga datos de demo ficticios (3 grupos: un viaje abierto con 7 integrantes y 12 gastos, un grupo de casa compartida y un grupo cerrado), para que haya algo que ver desde el principio. En la pantalla de inicio usá **"Ingresar a grupo existente"** con los IDs **1**, **2** o **3**.
+Después abrí **http://localhost:5173**. En el primer arranque un servicio `seed` de una sola ejecución carga datos de demo ficticios (3 grupos: un viaje abierto con 7 integrantes y 12 gastos, un grupo de casa compartida y un grupo cerrado), para que haya algo que ver desde el principio. La pantalla de inicio lista todos los grupos, del más nuevo al más antiguo y de a 10 por página (`GET /groups?page=0`). No hay cuentas, así que cualquiera que llegue a la app los ve todos.
 
 | Servicio | URL |
 |---|---|

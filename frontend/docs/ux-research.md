@@ -44,7 +44,7 @@ Rediseño de la distribución y la usabilidad de la interfaz, hecho en la rama `
 - **Liquidación siempre visible**, en vez de oculta tras un botón.
 - **Eliminar un integrante con gastos se explica antes de intentarlo**; los fallos de otras acciones se muestran dentro del diálogo.
 - **Aviso de demo**: alineado con el contenido; en móvil son dos líneas cortas y las acciones se abren a demanda.
-- **Home**: en modo demo los grupos de ejemplo van primero (es la entrada más rápida); luego crear y entrar por ID.
+- **Home**: la lista paginada de grupos va primero (es la entrada más rápida) y, al lado, crear y entrar por ID; en pantallas angostas un botón arriba salta al formulario. (Reemplaza a la sección de grupos de ejemplo que solo tenía el modo demo.)
 - **Cabecera con enlace al inicio, enlace "Saltar al contenido", `<main>`, `lang="es"`, título de pestaña por grupo.**
 
 ## 5. Resultados medidos

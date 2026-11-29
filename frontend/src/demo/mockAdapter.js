@@ -17,11 +17,12 @@ export function createMockAdapter({ minDelayMs = 150, maxDelayMs = 400 } = {}) {
         await wait(minDelayMs + Math.random() * (maxDelayMs - minDelayMs))
 
         const method = config.method.toUpperCase()
-        const path = config.url.split('?')[0]
+        const [path, search] = config.url.split('?')
+        const query = readQuery(search, config.params)
 
         let result
         try {
-            result = handleRequest({ method, path, data: config.data })
+            result = handleRequest({ method, path, query, data: config.data })
         } catch (error) {
             const httpError = error instanceof HttpError ? error : unexpected(error)
             result = { status: httpError.status, data: toErrorBody(httpError, path) }
@@ -33,6 +34,15 @@ export function createMockAdapter({ minDelayMs = 150, maxDelayMs = 400 } = {}) {
         const code = result.status >= 500 ? AxiosError.ERR_BAD_RESPONSE : AxiosError.ERR_BAD_REQUEST
         throw new AxiosError(`Request failed with status code ${result.status}`, code, config, null, response)
     }
+}
+
+/** Query string values by name, whether they came in the URL or in axios' `params`. */
+function readQuery(search, params = {}) {
+    const query = Object.fromEntries(new URLSearchParams(search))
+    for (const [name, value] of Object.entries(params)) {
+        if (value !== undefined && value !== null) query[name] = String(value)   // axios omits the empty ones
+    }
+    return query
 }
 
 /** A bug in the mock: log it for whoever is developing, and answer like the backend's catch-all handler. */

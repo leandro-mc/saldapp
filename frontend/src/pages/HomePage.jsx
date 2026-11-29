@@ -2,11 +2,12 @@ import { useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { useCreateGroup } from '../hooks/useCreateGroup'
 import GroupForm from '../components/group/GroupForm'
+import GroupList from '../components/group/GroupList'
 import Card from '../components/shared/Card'
 import Button from '../components/shared/Button'
 import FormField from '../components/shared/FormField'
+import { buttonClassName } from '../components/shared/buttonStyles'
 import { controlClassName } from '../components/shared/controlStyles'
-import { DemoSampleGroups } from '../components/demo/lazyDemo.jsx'
 
 function HomePage() {
     const navigate = useNavigate()
@@ -15,7 +16,7 @@ function HomePage() {
 
     async function handleCreate(data) {
         const group = await create(data)
-        if (group) navigate(`/groups/${group.id}`)        
+        if (group) navigate(`/groups/${group.id}`)
     }
 
     function handleAccess(e) {
@@ -30,34 +31,39 @@ function HomePage() {
                 <p className="mt-2 text-gray-700">
                     Creá un grupo, cargá lo que pagó cada persona y SaldApp calcula quién le debe a quién.
                 </p>
+                {/* On narrow screens the form comes after the whole list */}
+                <a href="#crear-grupo" className={`${buttonClassName('primary')} mt-4 lg:hidden`}>Crear un grupo nuevo</a>
             </div>
 
-            {/* Demo only: the quickest way in comes first, ahead of the forms */}
-            <DemoSampleGroups />
+            <div className="grid items-start gap-6 lg:grid-cols-3">
+                <GroupList className="lg:col-span-2" />
 
-            <div className="grid items-start gap-6 lg:grid-cols-5">
-                <Card title="Crear un grupo nuevo" className="lg:col-span-3">
-                    <GroupForm onSubmit={handleCreate} loading={loading} error={error} />
-                </Card>
+                <div className="space-y-6">
+                    <div id="crear-grupo">
+                        <Card title="Crear un grupo nuevo">
+                            <GroupForm onSubmit={handleCreate} loading={loading} error={error} />
+                        </Card>
+                    </div>
 
-                <Card title="Entrar a un grupo existente" className="lg:col-span-2">
-                    <form onSubmit={handleAccess} className="space-y-4">
-                        <FormField label="ID del grupo" hint="Lo ves en la parte superior de la página del grupo.">
-                            {props => (
-                                <input
-                                    {...props}
-                                    value={groupId}
-                                    onChange={e => setGroupId(e.target.value)}
-                                    inputMode="numeric"
-                                    autoComplete="off"
-                                    placeholder="Ej: 1024"
-                                    className={controlClassName}
-                                />
-                            )}
-                        </FormField>
-                        <Button type="submit" disabled={!groupId.trim()} className="w-full">Entrar</Button>
-                    </form>
-                </Card>
+                    <Card title="Entrar con el ID">
+                        <form onSubmit={handleAccess} className="space-y-4">
+                            <FormField label="ID del grupo" hint="Lo ves en la parte superior de la página del grupo.">
+                                {props => (
+                                    <input
+                                        {...props}
+                                        value={groupId}
+                                        onChange={e => setGroupId(e.target.value)}
+                                        inputMode="numeric"
+                                        autoComplete="off"
+                                        placeholder="Ej: 1024"
+                                        className={controlClassName}
+                                    />
+                                )}
+                            </FormField>
+                            <Button type="submit" disabled={!groupId.trim()} className="w-full">Entrar</Button>
+                        </form>
+                    </Card>
+                </div>
             </div>
         </div>
     )

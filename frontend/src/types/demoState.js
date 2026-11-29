@@ -37,5 +37,4 @@
  * @property {DemoGroup[]} groups
  * @property {DemoIntegrant[]} integrants
  * @property {DemoExpense[]} expenses
- * @property {number[]} sampleGroupIds  // Groups created by the seed, listed on the home page
  */

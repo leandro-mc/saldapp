@@ -10,6 +10,17 @@ export async function createGroup(createGroupRequest) {
 }
 
 /**
+ * Every group, newest first, 10 per page.
+ *
+ * @param {number} page  Zero-based
+ * @return {Promise<GroupPageResponse>}
+ */
+export async function getGroups(page) {
+    const response = await httpClient.get('/groups', { params: { page } })
+    return response
+}
+
+/**
  * @param {number} id
  * @return {Promise<GroupResponse>}
  */
