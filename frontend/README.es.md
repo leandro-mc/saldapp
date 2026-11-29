@@ -2,6 +2,10 @@
 
 > Read in English: [README.md](README.md)
 
+### [Probar la demo en línea →](https://saldapp-eight.vercel.app/)
+
+Sin instalar nada ni registrarse. Funciona en modo demo: no hay servidor detrás, los datos son ficticios y tus cambios quedan en tu navegador.
+
 Aplicación web para dividir gastos grupales. Creas un grupo, agregas integrantes y gastos, y ves de un vistazo quién le debe a quién. Backend complementario: [saldapp-backend](https://github.com/leandro-mc/saldapp-backend).
 
 ## Vista previa

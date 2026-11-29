@@ -2,6 +2,8 @@
 
 > Leer en español: [README.es.md](README.es.md)
 
+[Live demo of the web app](https://saldapp-eight.vercel.app/) (runs in the browser, without this API).
+
 REST API for splitting group expenses. Create a group, add members and expenses, and SaldApp computes each member's balance and the payments that settle all debts in **few transfers**. Companion frontend: [saldapp-frontend](https://github.com/leandro-mc/saldapp-frontend).
 
 ## Features

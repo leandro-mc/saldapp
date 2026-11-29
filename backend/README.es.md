@@ -2,6 +2,8 @@
 
 > Read in English: [README.md](README.md)
 
+[Demo en línea de la app web](https://saldapp-eight.vercel.app/) (funciona en el navegador, sin esta API).
+
 API REST para dividir gastos grupales. Creas un grupo, agregas integrantes y gastos, y SaldApp calcula el balance de cada integrante y los pagos que saldan todas las deudas en **pocas transferencias**. Frontend complementario: [saldapp-frontend](https://github.com/leandro-mc/saldapp-frontend).
 
 ## Funciones
