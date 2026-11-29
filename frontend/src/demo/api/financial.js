@@ -39,11 +39,8 @@ function getIntegrantBalance({ state, params }) {
     const group = findGroup(state, params.groupId)
     const integrant = findIntegrantInGroup(state, group.id, params.integrantId)
 
-    const balance = calculateIntegrantBalance(
-        integrant.id,
-        paidExpenses(state, group.id),
-        integrantsOf(state, group.id).length
-    )
+    const integrantIds = integrantsOf(state, group.id).map(({ id }) => id)
+    const balance = calculateIntegrantBalance(integrant.id, integrantIds, paidExpenses(state, group.id))
     return ok(toBalanceResponse(balance, integrant.name))
 }
 

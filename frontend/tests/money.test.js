@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { centsToAmount, divideHalfUp, fitsAmountColumn, parseAmount } from '../src/demo/domain/money.js'
+import { centsToAmount, fitsAmountColumn, parseAmount } from '../src/demo/domain/money.js'
 
 describe('parseAmount', () => {
     it('reads what the UI sends (a numeric string) and plain numbers', () => {
@@ -43,20 +43,6 @@ describe('fitsAmountColumn', () => {
     it('allows up to NUMERIC(12,2) and no more', () => {
         assert.equal(fitsAmountColumn(parseAmount('9999999999.99').cents), true)
         assert.equal(fitsAmountColumn(parseAmount('10000000000').cents), false)
-    })
-})
-
-describe('divideHalfUp', () => {
-    it('rounds halves up and everything else to the nearest', () => {
-        assert.equal(divideHalfUp(1001, 2), 501)   // 500.5
-        assert.equal(divideHalfUp(10000, 3), 3333) // 3333.33
-        assert.equal(divideHalfUp(20000, 3), 6667) // 6666.66
-        assert.equal(divideHalfUp(0, 4), 0)
-    })
-
-    it('stays exact for large amounts', () => {
-        const nearLimit = 999_999_999_999 * 40
-        assert.equal(divideHalfUp(nearLimit, 40), 999_999_999_999)
     })
 })
 

@@ -1,5 +1,5 @@
-// Regenerates fixtures.json by running the REAL backend SettlementCalculator (plus a copy of the
-// balance calculation, see java/Oracle.java) over a few hundred pseudo-random scenarios.
+// Regenerates fixtures.json by running the REAL backend BalanceCalculator and SettlementCalculator
+// (see java/Oracle.java) over a few hundred pseudo-random scenarios.
 //
 //   node tests/oracle/generate-fixtures.mjs
 //
@@ -14,7 +14,8 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const here = fileURLToPath(new URL('.', import.meta.url))
-const calculatorSource = join(here, '../../../backend/src/main/java/com/lmora/saldapp/domain/service/SettlementCalculator.java')
+const backendServices = join(here, '../../../backend/src/main/java/com/lmora/saldapp/domain/service')
+const calculatorSources = ['BalanceCalculator.java', 'SettlementCalculator.java'].map(file => join(backendServices, file))
 
 // ── scenarios ────────────────────────────────────────────────────────────────
 
@@ -76,14 +77,14 @@ const input = [
 ].join('\n')
 
 const out = mkdtempSync(join(tmpdir(), 'saldapp-oracle-'))
-const javaSources = ['java/Oracle.java', 'java/com/lmora/saldapp/domain/model/Balance.java', 'java/com/lmora/saldapp/domain/model/Transaction.java']
-    .map(file => join(here, file))
+const modelStubs = ['Balance', 'Expense', 'Transaction'].map(name => `java/com/lmora/saldapp/domain/model/${name}.java`)
+const javaSources = ['java/Oracle.java', ...modelStubs].map(file => join(here, file))
 
 // `javac` is the usual way; the second form reaches the same compiler on setups that only expose it as a module
 const hasJavac = spawnSync('javac', ['-version']).status === 0
 const compile = hasJavac
-    ? ['javac', ['-d', out, ...javaSources, calculatorSource]]
-    : ['java', ['-m', 'jdk.compiler/com.sun.tools.javac.Main', '-d', out, ...javaSources, calculatorSource]]
+    ? ['javac', ['-d', out, ...javaSources, ...calculatorSources]]
+    : ['java', ['-m', 'jdk.compiler/com.sun.tools.javac.Main', '-d', out, ...javaSources, ...calculatorSources]]
 
 const compiled = spawnSync(compile[0], compile[1], { encoding: 'utf8' })
 if (compiled.status !== 0) throw new Error(`Could not compile the Java oracle:\n${compiled.stderr}`)

@@ -68,20 +68,6 @@ export function fitsAmountColumn(cents) {
 }
 
 /**
- * Integer division rounded HALF_UP, like `BigDecimal.divide(x, 2, RoundingMode.HALF_UP)` on a cents value.
- * Only valid for a non-negative dividend and a positive divisor, which is all the balance calculation needs.
- *
- * @param {number} dividend  Cents
- * @param {number} divisor
- * @returns {number} Cents
- */
-export function divideHalfUp(dividend, divisor) {
-    const remainder = dividend % divisor
-    const quotient = (dividend - remainder) / divisor
-    return 2 * remainder >= divisor ? quotient + 1 : quotient
-}
-
-/**
  * Converts cents to the number the API serializes (a BigDecimal with 2 decimals reads back as this double).
  *
  * @param {number} cents

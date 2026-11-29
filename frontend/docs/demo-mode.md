@@ -44,7 +44,7 @@ Con el demo inactivo el código del demo **no** forma parte de `dist/`.
 - **Sin tocar services, hooks ni componentes**: en modo demo `httpClient` usa un `adapter` de axios (`src/demo/mockAdapter.js`) que enruta `MÉTODO + ruta` a handlers en memoria (`src/demo/api`). Como el adapter está *debajo* de los interceptores, respuestas y errores pasan por el mismo `response.data` y `parseApiError` que las reales. Una ruta sin handler responde `501` y avisa con `console.warn`.
 - **Estado**: se guarda en `localStorage` con la clave `saldapp-demo:v1` (si cambia la forma del estado se sube la versión y los navegadores vuelven a los datos iniciales). Si `localStorage` no está disponible, el estado vive en memoria durante la sesión. Nada se comparte entre visitantes. "Restablecer datos de demo" (en el aviso) borra la clave y recarga.
 - **Datos de ejemplo** (`src/demo/data/seedGroups.js`): un viaje con 7 personas y varios pagadores, una casa compartida y un asado ya cerrado y saldado. En la página de inicio, la sección "Grupos de ejemplo" da acceso directo a cada uno porque la app no tiene listado de grupos. Los ids son globales (como las secuencias de la base de datos), así que un grupo nuevo es el `#4`.
-- **Cálculo con paridad con el backend** (`src/demo/domain`): dinero en centavos enteros (redondeo `HALF_UP` como `BigDecimal`), reparto igual con los centavos sobrantes sin asignar, y `SettlementCalculator` portado junto con el orden de iteración de `HashMap` y el desempate de `PriorityQueue` de Java, de los que depende el orden de salida.
+- **Cálculo con paridad con el backend** (`src/demo/domain`): dinero en centavos enteros (redondeo `HALF_UP` como `BigDecimal`), reparto igual con los centavos sobrantes distribuidos de a uno desde el id más bajo (los balances suman cero, `BalanceCalculator`), y `SettlementCalculator` portado junto con el orden de iteración de `HashMap` y el desempate de `PriorityQueue` de Java, de los que depende el orden de salida.
 - **Contrato del backend**: formas de respuesta, mensajes de validación, reglas del grupo cerrado (409), cuerpos de error y latencia artificial de 150–400 ms.
 
 ## Pruebas
@@ -54,7 +54,7 @@ npm test    # node --test, sin dependencias nuevas
 ```
 
 - `tests/settlementCalculator.test.js`: portado de `SettlementCalculatorTest.java`.
-- Pruebas de paridad (`settlementCalculator`, `balanceCalculator`): 240 escenarios cuyo resultado esperado sale de **ejecutar el `SettlementCalculator.java` real** y una copia de la lógica de balances con `HashMap`/`BigDecimal` (`tests/oracle`). Los fixtures están versionados; para regenerarlos hace falta un JDK: `node tests/oracle/generate-fixtures.mjs`.
+- Pruebas de paridad (`settlementCalculator`, `balanceCalculator`): 240 escenarios cuyo resultado esperado sale de **ejecutar el `BalanceCalculator.java` y el `SettlementCalculator.java` reales** (`tests/oracle`). Los fixtures están versionados; para regenerarlos hace falta un JDK: `node tests/oracle/generate-fixtures.mjs`.
 - `tests/mockApi.test.js`: la API simulada a través de axios real y `parseApiError`, con valores calculados a mano (balances, pagos sugeridos, errores 400/404/409/500/501).
 
 ## Diferencias conocidas con el backend

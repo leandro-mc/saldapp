@@ -54,14 +54,14 @@ describe('sample data', () => {
         )
     })
 
-    it('rounds the trip share HALF_UP (4656.30 / 7 = 665.19) and keeps the leftover cents unassigned', async () => {
+    it('splits the trip total (4656.30 / 7) giving out the 4 leftover cents, so balances add up to zero', async () => {
         const balances = await client.get('/groups/1/balances')
 
         const ana = balances.find(b => b.integrantName === 'Ana Torres')   // paid 1890 + 98.40
         assert.equal(ana.totalPaid, 1988.4)
         assert.equal(ana.balance, 1323.21)
         const sum = balances.reduce((total, b) => total + Math.round(b.balance * 100), 0)
-        assert.equal(sum, -3)   // 7 * 665.19 = 4656.33, three cents more than was spent
+        assert.equal(sum, 0)    // four owe 665.19 and three owe 665.18
     })
 })
 
@@ -77,15 +77,15 @@ describe('working on a new group', () => {
         await addExpense(group.id, ana.id, '100')
         await addExpense(group.id, ben.id, 20.5)
 
-        // total 120.50 / 3 = 40.1666 -> 40.17 each
+        // total 120.50 / 3: Ana and Ben owe 40.17, Caro 40.16
         const balances = await client.get(`/groups/${group.id}/balances`)
         assert.deepEqual(
             balances.map(b => [b.integrantName, b.totalPaid, b.balance]),
-            [['Ana', 100, 59.83], ['Ben', 20.5, -19.67], ['Caro', 0, -40.17]]
+            [['Ana', 100, 59.83], ['Ben', 20.5, -19.67], ['Caro', 0, -40.16]]
         )
 
         const settlements = await client.get(`/groups/${group.id}/settlements`)
-        assert.deepEqual(settlements.map(s => [s.fromIntegrantName, s.toIntegrantName, s.amount]), [['Caro', 'Ana', 40.17], ['Ben', 'Ana', 19.66]])
+        assert.deepEqual(settlements.map(s => [s.fromIntegrantName, s.toIntegrantName, s.amount]), [['Caro', 'Ana', 40.16], ['Ben', 'Ana', 19.67]])
     })
 
     it('edits an expense and moves it to another payer', async () => {
@@ -105,7 +105,7 @@ describe('working on a new group', () => {
     it('computes the balance of a single integrant', async () => {
         const balance = await client.get('/groups/2/balances/9')   // Lucía Herrera
 
-        // total 1641.75 / 4 = 410.4375 -> 410.44; she paid 84.35 + 29.90
+        // total 1641.75 / 4: she is among the three who owe 410.44; she paid 84.35 + 29.90
         assert.deepEqual(balance, { integrantId: 9, integrantName: 'Lucía Herrera', totalPaid: 114.25, balance: -296.19 })
     })
 

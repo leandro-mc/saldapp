@@ -1,21 +1,20 @@
 import com.lmora.saldapp.domain.model.Balance;
+import com.lmora.saldapp.domain.model.Expense;
 import com.lmora.saldapp.domain.model.Transaction;
+import com.lmora.saldapp.domain.service.BalanceCalculator;
 import com.lmora.saldapp.domain.service.SettlementCalculator;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
  * Reference implementation used to generate the frontend's parity fixtures.
- * It runs the real backend SettlementCalculator and a copy of the HashMap-based balance logic from
- * GroupFinancialUseCaseImp.calculateGroupBalances, so the expected values come from Java, not from us.
+ * It runs the real backend BalanceCalculator and SettlementCalculator, so the expected values come
+ * from Java, not from us.
  *
  * Input, one scenario per line (amounts in cents):
  *   G id,id,id | payerId:cents,payerId:cents   -> group: balances + settlements
@@ -54,39 +53,20 @@ public class Oracle {
         return balances;
     }
 
-    // Copy of GroupFinancialUseCaseImp.calculateGroupBalances (same collections, same rounding).
     private static List<Balance> groupBalances(String text) {
         String[] sides = text.split("\\|", -1);
         List<Long> integrantsIds = new ArrayList<>();
         for (String id : sides[0].trim().split(",")) integrantsIds.add(Long.parseLong(id.trim()));
 
-        List<Long> payers = new ArrayList<>();
-        List<BigDecimal> amounts = new ArrayList<>();
+        List<Expense> expenses = new ArrayList<>();
         if (!sides[1].isBlank()) {
             for (String pair : sides[1].trim().split(",")) {
                 String[] parts = pair.split(":");
-                payers.add(Long.parseLong(parts[0]));
-                amounts.add(cents(parts[1]));
+                expenses.add(new Expense(Long.parseLong(parts[0]), cents(parts[1])));
             }
         }
 
-        BigDecimal totalExpenses = amounts.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
-        BigDecimal equalShare = totalExpenses.divide(BigDecimal.valueOf(integrantsIds.size()), 2, RoundingMode.HALF_UP);
-
-        Map<Long, BigDecimal> groupBalances = new HashMap<>();
-        Map<Long, BigDecimal> totalPaidByIntegrant = new HashMap<>();
-        for (Long id : integrantsIds) {
-            groupBalances.put(id, equalShare.negate());
-            totalPaidByIntegrant.put(id, BigDecimal.ZERO);
-        }
-        for (int i = 0; i < payers.size(); i++) {
-            groupBalances.merge(payers.get(i), amounts.get(i), BigDecimal::add);
-            totalPaidByIntegrant.merge(payers.get(i), amounts.get(i), BigDecimal::add);
-        }
-
-        return groupBalances.entrySet().stream()
-                .map(entry -> new Balance(entry.getKey(), totalPaidByIntegrant.get(entry.getKey()), entry.getValue()))
-                .collect(Collectors.toList());
+        return BalanceCalculator.calculate(integrantsIds, expenses);
     }
 
     private static long toCents(BigDecimal value) {

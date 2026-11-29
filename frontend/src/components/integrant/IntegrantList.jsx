@@ -1,4 +1,4 @@
-import { formatMoney, formatSignedMoney } from "../../utils/moneyUtils"
+import { formatMoney } from "../../utils/moneyUtils"
 import BalanceAmount from "../shared/BalanceAmount"
 import Button from "../shared/Button"
 
@@ -19,8 +19,6 @@ function IntegrantList({ groupCurrency, integrantsBalances, selectedId, onSelect
     )
 
     const totalPaid = integrantsBalances.reduce((acc, b) => acc + b.totalPaid, 0)
-    const balanceSum = integrantsBalances.reduce((acc, b) => acc + b.balance, 0)
-    const leftoverCents = Math.round(balanceSum * 100)
 
     return (
         <>
@@ -69,12 +67,6 @@ function IntegrantList({ groupCurrency, integrantsBalances, selectedId, onSelect
                 <span className="font-semibold text-gray-800">Total pagado</span>
                 <span className="font-bold text-blue-700">{formatMoney(totalPaid, groupCurrency)}</span>
             </div>
-            {leftoverCents !== 0 && (
-                <p className="mt-2 text-xs text-gray-600">
-                    Los balances suman {formatSignedMoney(balanceSum, groupCurrency)}: al repartir en partes iguales,
-                    los centavos que sobran no se asignan a nadie.
-                </p>
-            )}
         </>
     )
 }

@@ -25,19 +25,18 @@ describe('calculateGroupBalances', () => {
         assert.deepStrictEqual(asTuples(balances), [[1, 0, 0], [2, 0, 0]])   // strict: a -0 would fail
     })
 
-    it('rounds the equal share HALF_UP, leaving the leftover cents unassigned', () => {
-        // 100.00 / 3 = 33.333... -> 33.33; the three balances add up to +0.01, not 0
-        const balances = calculateGroupBalances([1, 2, 3], [expense(1, 10000)])
+    it('gives the leftover cent to the lowest id, so the balances add up to zero', () => {
+        // 100.00 = 33.34 + 33.33 + 33.33
+        const balances = calculateGroupBalances([1, 2, 3], [expense(3, 10000)])
 
-        assert.deepEqual(asTuples(balances), [[1, 10000, 6667], [2, 0, -3333], [3, 0, -3333]])
-        assert.equal(balances.reduce((sum, b) => sum + b.balance, 0), 1)
+        assert.deepEqual(asTuples(balances), [[1, 0, -3334], [2, 0, -3333], [3, 10000, 6667]])
+        assert.equal(balances.reduce((sum, b) => sum + b.balance, 0), 0)
     })
 
-    it('rounds a share that ends exactly in half a cent up', () => {
-        // 10.01 / 2 = 5.005 -> 5.01
-        const balances = calculateGroupBalances([1, 2], [expense(1, 1001)])
+    it('picks who pays the leftover cent by id, not by the order the integrants come in', () => {
+        const balances = calculateGroupBalances([2, 1], [expense(2, 1001)])
 
-        assert.deepEqual(asTuples(balances), [[1, 1001, 500], [2, 0, -501]])
+        assert.deepEqual(new Map(balances.map(b => [b.integrantId, b.balance])), new Map([[1, -501], [2, 501]]))
     })
 
     it('lists balances in HashMap order, not by id', () => {
@@ -48,7 +47,7 @@ describe('calculateGroupBalances', () => {
         assert.deepEqual(ids(calculateGroupBalances([1, 2, 3, 4], [])), [1, 2, 3, 4])
     })
 
-    // The fixtures come from the Java backend logic (see tests/oracle): same HashMap, same BigDecimal rounding.
+    // The fixtures come from the Java backend logic (see tests/oracle): same HashMap, same split of the leftover cents.
     describe('parity with the Java implementation', () => {
         const { groups } = JSON.parse(readFileSync(new URL('./oracle/fixtures.json', import.meta.url), 'utf8'))
 
@@ -76,11 +75,11 @@ describe('calculateIntegrantBalance', () => {
         const fromGroup = calculateGroupBalances(ids, expenses)
 
         for (const id of ids) {
-            assert.deepEqual(calculateIntegrantBalance(id, expenses, ids.length), fromGroup.find(b => b.integrantId === id))
+            assert.deepEqual(calculateIntegrantBalance(id, ids, expenses), fromGroup.find(b => b.integrantId === id))
         }
     })
 
     it('owes the whole share when the integrant paid nothing', () => {
-        assert.deepStrictEqual(calculateIntegrantBalance(2, [expense(1, 3000)], 3), { integrantId: 2, totalPaid: 0, balance: -1000 })
+        assert.deepStrictEqual(calculateIntegrantBalance(2, [1, 2, 3], [expense(1, 3000)]), { integrantId: 2, totalPaid: 0, balance: -1000 })
     })
 })
