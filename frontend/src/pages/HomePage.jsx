@@ -2,6 +2,12 @@ import { useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { useCreateGroup } from '../hooks/useCreateGroup'
 import GroupForm from '../components/group/GroupForm'
+import GroupList from '../components/group/GroupList'
+import Card from '../components/shared/Card'
+import Button from '../components/shared/Button'
+import FormField from '../components/shared/FormField'
+import { buttonClassName } from '../components/shared/buttonStyles'
+import { controlClassName } from '../components/shared/controlStyles'
 
 function HomePage() {
     const navigate = useNavigate()
@@ -10,59 +16,54 @@ function HomePage() {
 
     async function handleCreate(data) {
         const group = await create(data)
-        if (group) navigate(`/groups/${group.id}`)        
+        if (group) navigate(`/groups/${group.id}`)
     }
 
     function handleAccess(e) {
         e.preventDefault()
-        if (groupId) navigate(`/groups/${groupId}`)
+        if (groupId.trim()) navigate(`/groups/${groupId.trim()}`)
     }
 
     return (
-        <div className="max-w-7xl mx-auto px-4 py-10 md:px-8">
-            <div className="text-center mb-10">
-                {/* Title */}
-                <h1 className="text-4xl font-extrabold text-blue-600">SaldApp</h1>
-                <p className="text-gray-500 mt-2">División inteligente de gastos grupales</p>
+        <div className="mx-auto max-w-6xl space-y-8 px-4 py-8 md:px-8 md:py-12">
+            <div className="max-w-2xl">
+                <h1 className="text-3xl font-extrabold text-gray-900 md:text-4xl">Gastos en grupo, cuentas claras</h1>
+                <p className="mt-2 text-gray-700">
+                    Creá un grupo, cargá lo que pagó cada persona y SaldApp calcula quién le debe a quién.
+                </p>
+                {/* On narrow screens the form comes after the whole list */}
+                <a href="#crear-grupo" className={`${buttonClassName('primary')} mt-4 lg:hidden`}>Crear un grupo nuevo</a>
             </div>
 
-            {/* Two cards: side to side */}
-            <div className="flex flex-col md:flex-row gap-8 justify-center items-start">
+            <div className="grid items-start gap-6 lg:grid-cols-3">
+                <GroupList className="lg:col-span-2" />
 
-                {/* Card create group */}
-                <div className="bg-white p-6 rounded-lg shadow-md border border-gray-100 w-full md:w-1/2">                
-                    <GroupForm onSubmit={handleCreate} loading={loading} error={error} />
-                </div>
+                <div className="space-y-6">
+                    <div id="crear-grupo">
+                        <Card title="Crear un grupo nuevo">
+                            <GroupForm onSubmit={handleCreate} loading={loading} error={error} />
+                        </Card>
+                    </div>
 
-                {/* Group access card  */}
-                <div className="bg-white p-6 rounded-lg shadow-mb border border-gray-100 w-full md:w-1/3">
-                    <h2 className="text-2xl font-bold text-blue-600 mb-6 border-b pb-3">
-                        Ingresar a grupo existente
-                    </h2>
-                    <form onSubmit={handleAccess} className="space-y-4">
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700">
-                                ID del grupo
-                            </label>
-                            <input 
-                                value={groupId} 
-                                onChange={e => setGroupId(e.target.value)} 
-                                placeholder='Ej: 1024'
-                                className="mt-1 block w-full rounded-md border border-gray-300 p-2 text-sm
-                                            focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-                            />
-                        </div>
-                        
-                        <button 
-                            type='submit'
-                            className="w-full bg-white text-blue-600 border border-blue-600 py-2 px-4 rounded-md
-                                        hover:bg-blue-50 transition-colors font-medium"
-                        >
-                            Ingresar
-                        </button>
-                    </form>
+                    <Card title="Entrar con el ID">
+                        <form onSubmit={handleAccess} className="space-y-4">
+                            <FormField label="ID del grupo" hint="Lo ves en la parte superior de la página del grupo.">
+                                {props => (
+                                    <input
+                                        {...props}
+                                        value={groupId}
+                                        onChange={e => setGroupId(e.target.value)}
+                                        inputMode="numeric"
+                                        autoComplete="off"
+                                        placeholder="Ej: 1024"
+                                        className={controlClassName}
+                                    />
+                                )}
+                            </FormField>
+                            <Button type="submit" disabled={!groupId.trim()} className="w-full">Entrar</Button>
+                        </form>
+                    </Card>
                 </div>
-                
             </div>
         </div>
     )
