@@ -2,6 +2,10 @@
 
 > Leer en español: [README.es.md](README.es.md)
 
+### [Try the live demo →](https://saldapp-eight.vercel.app/)
+
+Nothing to install or sign up for. It runs in demo mode: no server behind it, fictional data, and your changes stay in your browser. The interface is in Spanish.
+
 Web app for splitting group expenses. Create a group, add members and expenses, and see who owes whom at a glance. Companion backend: [saldapp-backend](https://github.com/leandro-mc/saldapp-backend).
 
 ## Preview

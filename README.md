@@ -2,6 +2,10 @@
 
 > Leer en español: [README.es.md](README.es.md)
 
+### [Try the live demo →](https://saldapp-eight.vercel.app/)
+
+Nothing to install or sign up for. It runs in demo mode: no server behind it, fictional data, and your changes stay in your browser. The interface is in Spanish.
+
 Full-stack web app for **splitting group expenses**. Create a group, add members and expenses, and SaldApp computes each member's balance and the payments that settle every debt in **few transfers**.
 
 This monorepo contains both halves of the project, with the full commit history of each one preserved:

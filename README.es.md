@@ -2,6 +2,10 @@
 
 > Read in English: [README.md](README.md)
 
+### [Probar la demo en línea →](https://saldapp-eight.vercel.app/)
+
+Sin instalar nada ni registrarse. Funciona en modo demo: no hay servidor detrás, los datos son ficticios y tus cambios quedan en tu navegador.
+
 Aplicación web full-stack para **dividir gastos en grupo**. Creás un grupo, agregás integrantes y gastos, y SaldApp calcula el balance de cada uno y los pagos que saldan todas las deudas en **pocas transferencias**.
 
 Este monorepo contiene las dos partes del proyecto, conservando el historial completo de commits de cada una:
